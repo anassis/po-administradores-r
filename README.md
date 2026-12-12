@@ -1,0 +1,42 @@
+# Pesquisa Operacional para Administradores: decisões ótimas com R
+
+Scripts em R do livro **Pesquisa Operacional para Administradores: decisões ótimas com R**, de Artur Neves de Assis (2027).
+
+Cada arquivo da pasta `scripts/` reúne, em ordem, todo o código de um capítulo. Os scripts rodam sozinhos, sem depender uns dos outros.
+
+## Como usar
+
+1. Instale o [R](https://cran.r-project.org) (versão 4.6 ou superior) e o [RStudio](https://posit.co/download/rstudio-desktop/).
+2. Rode `instalar-pacotes.R` uma vez.
+3. Abra o script do capítulo e execute linha por linha (Ctrl + Enter), acompanhando o texto do livro.
+
+## Conteúdo
+
+| Script | Capítulo |
+|---|---|
+| `cap02.R` | 2. R essencial para pesquisa operacional |
+| `cap03.R` | 3. Formulação de modelos de programação linear |
+| `cap04.R` | 4. Solução gráfica |
+| `cap05.R` | 5. O método simplex |
+| `cap06.R` | 6. Dualidade e análise de sensibilidade |
+| `cap07.R` | 7. Programação inteira |
+| `cap08.R` | 8. Problemas de transporte e de designação |
+| `cap09.R` | 9. Programação não linear |
+| `cap10.R` | 10. Programação dinâmica |
+| `cap11.R` | 11. Cadeias de Markov |
+| `cap12.R` | 12. Análise de redes (inclui CPM e PERT) |
+| `cap13.R` | 13. Teoria das filas e simulação |
+| `cap14.R` | 14. Teoria dos jogos e análise de decisão |
+| `apendiceB-respostas.R` | Respostas numéricas dos exercícios |
+
+O Capítulo 1 não tem código.
+
+## Ambiente de teste
+
+Todos os scripts foram executados no R 4.6.2. As versões dos pacotes estão em `sessionInfo.txt`.
+
+## Créditos e licença
+
+A sequência de tópicos e parte dos problemas foram adaptados de Bronson e Naadimuthu (1997), *Schaum's Outline of Operations Research*, 2. ed., McGraw-Hill, com o número do problema original indicado no livro. Os casos, os dados e o código são do autor.
+
+O **código** está sob a licença MIT (ver `LICENSE`). O **texto do livro** não faz parte deste repositório e não está coberto por essa licença.

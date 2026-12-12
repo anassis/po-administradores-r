@@ -1,0 +1,109 @@
+# =============================================================================
+# Pesquisa Operacional para Administradores: decisões ótimas com R
+# Artur Neves de Assis (2027)
+# Apêndice B — Respostas dos exercícios
+#
+# Código extraído do livro. Testado no R 4.6.2.
+# Licença do código: MIT (ver LICENSE). O texto do livro não está incluído.
+# =============================================================================
+
+library(lpSolve)
+br <- function(x, d = 2) format(round(x, d), decimal.mark = ",", big.mark = ".", nsmall = 0)
+brm <- function(x, d = 2) gsub(",", "{,}", br(x, d), fixed = TRUE)
+
+A2 <- matrix(c(1, 3, 4, 2), 2, byrow = TRUE)
+c2 <- A2 %*% c(2, 3)
+e23 <- lp("max", c(4, 5), A2, c("<=", "<="), c(12, 16))
+
+e31 <- lp("max", c(1800, 1200), matrix(c(3, 2, 1, 2), 2, byrow = TRUE), c("<=", "<="), c(240, 160))
+e32 <- lp("min", c(5, 8), matrix(c(0.3, 0.6, 1, 1), 2, byrow = TRUE), c(">=", "="), c(0.45, 1))
+e33 <- lp("max", c(18, 20), matrix(c(2, 1, 1, 1, 1, 0), 3, byrow = TRUE), rep("<=", 3), c(100, 80, 40))
+
+e52 <- lp("max", c(5, 4), matrix(c(6, 4, 1, 2), 2, byrow = TRUE), c("<=", "<="), c(24, 6))
+e53 <- lp("max", c(1, 9, 1), rbind(c(1, 2, 3), c(3, 2, 2)), c("<=", "<="), c(12, 15))
+
+d61 <- lp("min", c(24, 6), matrix(c(6, 1, 4, 2), 2, byrow = TRUE), c(">=", ">="), c(5, 4))
+h62 <- lp("min", c(80, 60), matrix(c(0.20, 0.32, 1, 1), 2, byrow = TRUE), c("<=", "="), c(0.25, 1), compute.sens = TRUE)
+h62b <- lp("min", c(80, 60), matrix(c(0.20, 0.32, 1, 1), 2, byrow = TRUE), c("<=", "="), c(0.26, 1))
+m63 <- lp("max", c(30, 20), matrix(c(2, 1, 1, 1, 1, 0), 3, byrow = TRUE), rep("<=", 3), c(100, 90, 40))
+
+e1l <- lp("max", c(5, 4), matrix(c(6, 4, 1, 2), 2, byrow = TRUE), c("<=", "<="), c(24, 6))
+e1i <- lp("max", c(5, 4), matrix(c(6, 4, 1, 2), 2, byrow = TRUE), c("<=", "<="), c(24, 6), all.int = TRUE)
+cob <- matrix(c(1,1,0,0, 1,0,1,0, 0,1,1,1, 0,0,1,1, 1,0,0,1), 5, byrow = TRUE)
+e2  <- lp("min", c(40, 30, 35, 25), cob, rep(">=", 5), rep(1, 5), all.bin = TRUE)
+restr3 <- rbind(c(0.8, 1, 0.5, 0.4, 1.2), c(-1,1,0,0,0), c(0,1,0,0,1), c(0,0,1,-1,0))
+e3  <- lp("max", c(0.9, 1.1, 0.6, 0.5, 1.3), restr3, c("<=","<=","<=","="), c(2.2,0,1,0), all.bin = TRUE)
+
+canto_noroeste <- function(oferta, demanda) {
+  x <- matrix(0, length(oferta), length(demanda)); i <- 1; j <- 1
+  while (i <= length(oferta) && j <= length(demanda)) {
+    q <- min(oferta[i], demanda[j]); x[i, j] <- q
+    oferta[i] <- oferta[i] - q; demanda[j] <- demanda[j] - q
+    if (oferta[i] == 0) i <- i + 1 else j <- j + 1 }
+  x }
+cb <- matrix(c(10, 14, 8, 16, 12, 9), 2, byrow = TRUE)
+e81 <- lp.transport(cb, "min", rep("=", 2), c(120, 80), rep("=", 3), c(70, 90, 40))
+nw81 <- sum(canto_noroeste(c(120, 80), c(70, 90, 40)) * cb)
+agua <- matrix(c(7, 8, 8, 9, 7, 8, 20, 18, 23), 3, byrow = TRUE)
+e82 <- lp.transport(agua, "min", rep("<=", 3), c(50, 60, 10), rep(">=", 3), c(40, 40, 40))
+notas <- matrix(c(7, 9, 6, 8, 7, 9, 9, 8, 7), 3, byrow = TRUE)
+e83 <- lp.assign(notas, "max")
+
+secao_aurea <- function(f, a, b, tol = 1e-4, maximo = TRUE) {
+  r <- (sqrt(5) - 1) / 2; g <- if (maximo) function(x) -f(x) else f
+  x1 <- b - r * (b - a); x2 <- a + r * (b - a); it <- 0
+  while (b - a > tol) { it <- it + 1
+    if (g(x1) < g(x2)) { b <- x2; x2 <- x1; x1 <- b - r * (b - a) }
+    else { a <- x1; x1 <- x2; x2 <- a + r * (b - a) } }
+  c(x = (a + b) / 2, f = f((a + b) / 2), iteracoes = it) }
+e91 <- secao_aurea(function(x) 20 * x - x^2, 0, 15, tol = 0.001)
+e92 <- optimize(function(p) (p - 40) * (800 - 4 * p), c(40, 200), maximum = TRUE)
+C <- function(Q) 2400 / Q * 50 + Q / 2 * 6
+
+alocar <- function(R, capital) {
+  N <- nrow(R); m <- matrix(0, N + 1, capital + 1); dec <- matrix(NA, N, capital + 1)
+  for (j in N:1) for (u in 0:capital) {
+    v <- sapply(0:u, function(x) R[j, x + 1] + m[j + 1, u - x + 1])
+    m[j, u + 1] <- max(v); dec[j, u + 1] <- which.max(v) - 1 }
+  x <- numeric(N); u <- capital
+  for (j in 1:N) { x[j] <- dec[j, u + 1]; u <- u - x[j] }
+  list(retorno = m[1, capital + 1], alocacao = x) }
+R <- rbind(c(0, 2, 5, 6, 7), c(0, 1, 3, 6, 7), c(0, 1, 4, 5, 8))
+e101 <- alocar(R, 3)
+Rc <- rbind(c(0, 4, 7, 9, 10, 10), c(0, 3, 6, 9, 11, 12), c(0, 5, 8, 9, 9, 9))
+e102 <- alocar(Rc, 5)
+e103 <- alocar(R * (1 / 1.3)^(0:2), 4)
+
+P1 <- matrix(c(0.88, 0.12, 0.15, 0.85), 2, byrow = TRUE)
+x5 <- c(0.6, 0.4); for (k in 1:5) x5 <- x5 %*% P1
+
+library(igraph)
+tr <- data.frame(de = c("A","A","A","A","B","C","C","D","D","D","E","E","F"),
+                 para = c("B","C","D","E","D","D","G","E","F","G","F","G","G"),
+                 weight = c(2,4,1,10,1,4,3,7,10,2,8,5,3))
+a121 <- mst(graph_from_data_frame(tr, directed = FALSE))
+es <- data.frame(de = c("A","A","A","B","D","B","C","C"), para = c("B","C","D","D","B","C","B","D"),
+                 capacity = c(10,7,8,8,4,5,5,10))
+f122 <- max_flow(graph_from_data_frame(es), "A", "D")$value
+proj <- data.frame(ativ = LETTERS[1:8], pred = c("", "A", "A", "B", "B", "C,D", "D", "E,F,G"),
+                   a = c(2,1,3,3,4,1,2,1), m = c(3,2,4,5,5,2,3,2), b = c(4,3,8,7,6,3,4,3))
+proj$te <- (proj$a + 4 * proj$m + proj$b) / 6; proj$var <- ((proj$b - proj$a) / 6)^2
+cpm <- function(ativ, pred, dur) {
+  preds <- strsplit(pred, ","); n <- length(ativ); ES <- EF <- numeric(n); names(ES) <- names(EF) <- ativ
+  for (i in seq_len(n)) { p <- preds[[i]]; ES[i] <- if (length(p) == 0) 0 else max(EF[p]); EF[i] <- ES[i] + dur[i] }
+  LF <- LS <- rep(max(EF), n); names(LF) <- names(LS) <- ativ
+  for (i in n:1) { suc <- ativ[sapply(preds, function(p) ativ[i] %in% p)]
+    LF[i] <- if (length(suc) == 0) max(EF) else min(LS[suc]); LS[i] <- LF[i] - dur[i] }
+  data.frame(ativ, ES, EF, LS, folga = LS - ES) }
+t123 <- cpm(proj$ativ, proj$pred, proj$te)
+crit <- abs(t123$folga) < 1e-9
+
+mmc <- function(lambda, mu, c) {
+  a <- lambda / mu; rho <- a / c
+  P0 <- 1 / (sum(a^(0:(c - 1)) / factorial(0:(c - 1))) + a^c / (factorial(c) * (1 - rho)))
+  Lq <- P0 * a^c * rho / (factorial(c) * (1 - rho)^2); c(rho = rho, Lq = Lq, Wq = Lq / lambda) }
+wq <- sapply(3:5, function(c) mmc(12, 5, c)["Wq"] * 60)
+c_min <- (3:5)[which(wq < 10)[1]]
+set.seed(2027)
+dem <- pmax(0, round(rnorm(10000, 500, 120)))
+lucros5 <- sapply(seq(300, 800, 10), function(Q) mean(40 * pmin(dem, Q) + 5 * (Q - pmin(dem, Q)) - 18 * Q))
