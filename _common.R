@@ -52,9 +52,9 @@ lp_highs <- function(direction, objective.in, const.mat, const.dir, const.rhs,
   if (all.bin) tipos[] <- "B"
   if (length(binary.vec)) tipos[binary.vec] <- "B"
   dir <- ifelse(const.dir == "=", "==", const.dir)
-  modelo <- ROI::OP(objective.in,
-                    ROI::L_constraint(matrix(const.mat, ncol = n), dir, const.rhs),
-                    types = tipos, maximum = (direction == "max"))
+  restr <- ROI::L_constraint(matrix(const.mat, ncol = n), dir, const.rhs)
+  modelo <- ROI::OP(objective.in, restr, types = tipos,
+                    maximum = (direction == "max"))
   s <- ROI::ROI_solve(modelo, solver = "highs")
   list(status = s$status$code, solution = ROI::solution(s),
        objval = ROI::solution(s, "objval"))

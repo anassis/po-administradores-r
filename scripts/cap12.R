@@ -23,15 +23,21 @@ sum(E(arvore)$weight)
 
 
 # Figura: Rede de trechos possíveis do parque tecnológico. Em destaque, a árvore geradora mínima (custo R$ 21 mil).
-coords <- rbind(A = c(0, 1), B = c(1, 2), C = c(1.2, 0.6), D = c(1, -0.7),
-                E = c(2.6, 1.8), F = c(2.4, 0.1), G = c(3.6, 1))
+coords <- rbind(A = c(0, 1), B = c(1.4, 2.2), C = c(1.6, 0.8), D = c(1.2, -0.8),
+                E = c(3.4, 2.0), F = c(3.2, 0.0), G = c(4.8, 1.0))
 lay <- coords[V(parque)$name, ]
 na_arvore <- apply(as_edgelist(parque), 1,
                    function(e) are_adjacent(arvore, e[1], e[2]))
-plot(parque, layout = lay, vertex.color = "#0B4F6C", vertex.label.color = "white",
-     vertex.size = 18, edge.label = E(parque)$weight, edge.label.color = "grey20",
-     edge.color = ifelse(na_arvore, "#F28C28", "grey75"),
-     edge.width = ifelse(na_arvore, 4, 1.5))
+par(mar = c(0, 0, 0, 0))
+plot(parque, layout = lay, rescale = FALSE, asp = 0,
+     xlim = c(-0.2, 5), ylim = c(-1, 2.4),
+     vertex.color = "#0B4F6C", vertex.frame.color = "white",
+     vertex.label.color = "white", vertex.label.cex = 1.1,
+     vertex.size = 30, edge.label = E(parque)$weight,
+     edge.label.color = "grey15", edge.label.cex = 1,
+     edge.label.font = 2, edge.label.family = "sans",
+     edge.color = ifelse(na_arvore, "#F28C28", "grey80"),
+     edge.width = ifelse(na_arvore, 5, 1.5))
 
 
 shortest_paths(parque, from = "A", to = "G")$vpath[[1]]

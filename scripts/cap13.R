@@ -21,7 +21,8 @@ round(doca, 4)
 round(doca[c("W", "Wq")] * 66, 1)      # tempos em horas de expediente
 
 
-c(L = unname(doca["L"]), lambda_W = 60 * unname(doca["W"]))   # devem coincidir
+# L e lambda * W devem coincidir
+c(L = unname(doca["L"]), lambda_W = 60 * unname(doca["W"]))
 
 
 mmc <- function(lambda, mu, c) {

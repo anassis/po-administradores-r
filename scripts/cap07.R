@@ -15,7 +15,8 @@ library(lpSolve)
 A <- matrix(c(1, 1,
               5, 9), nrow = 2, byrow = TRUE)
 linear  <- lp("max", c(5, 8), A, c("<=", "<="), c(6, 45))
-inteiro <- lp("max", c(5, 8), A, c("<=", "<="), c(6, 45), all.int = TRUE)
+inteiro <- lp_highs("max", c(5, 8), A, c("<=", "<="), c(6, 45),
+                    all.int = TRUE)
 linear$solution;  linear$objval
 inteiro$solution; inteiro$objval
 
@@ -39,16 +40,6 @@ ggplot() +
   theme_minimal(base_size = 11)
 
 
-obj <- c(11, 5)
-A <- matrix(c(4, 6,     # solda
-              2, 1),    # pintura
-            nrow = 2, byrow = TRUE)
-P4 <- lp("max", obj,
-         rbind(A, c(1, 0), c(0, 1)),   # x1 <= 5 e x2 >= 1
-         c("<=", "<=", "<=", ">="), c(23, 11, 5, 1))
-P4$solution; P4$objval
-
-
 lp_highs <- function(direction, objective.in, const.mat, const.dir, const.rhs,
                      int.vec = NULL, binary.vec = NULL,
                      all.int = FALSE, all.bin = FALSE) {
@@ -60,14 +51,23 @@ lp_highs <- function(direction, objective.in, const.mat, const.dir, const.rhs,
   if (all.bin) tipos[] <- "B"
   if (length(binary.vec)) tipos[binary.vec] <- "B"
   dir <- ifelse(const.dir == "=", "==", const.dir)
-  modelo <- ROI::OP(objective.in,
-                    ROI::L_constraint(matrix(const.mat, ncol = n), dir, const.rhs),
-                    types = tipos, maximum = (direction == "max"))
+  restr <- ROI::L_constraint(matrix(const.mat, ncol = n), dir, const.rhs)
+  modelo <- ROI::OP(objective.in, restr, types = tipos,
+                    maximum = (direction == "max"))
   s <- ROI::ROI_solve(modelo, solver = "highs")
   list(status = s$status$code, solution = ROI::solution(s),
        objval = ROI::solution(s, "objval"))
 }
-lp_highs("max", obj, A, c("<=", "<="), c(23, 11), all.int = TRUE)$solution
+
+
+obj <- c(11, 5)
+A <- matrix(c(4, 6,     # solda
+              2, 1),    # pintura
+            nrow = 2, byrow = TRUE)
+P4 <- lp("max", obj,
+         rbind(A, c(1, 0), c(0, 1)),   # x1 <= 5 e x2 >= 1
+         c("<=", "<=", "<=", ">="), c(23, 11, 5, 1))
+P4$solution; P4$objval
 
 
 vpl   <- c(0.90, 1.10, 0.60, 0.50, 1.30)

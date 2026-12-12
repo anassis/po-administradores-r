@@ -31,7 +31,8 @@ turno <- lp_highs("max", c(18, 12, 5, -150), A2, c("<=", "<=", "<=", ">="),
 round(turno$solution, 1); turno$objval
 
 
-sem <- lp("max", c(18, 12, 5), A, c("<=", "<=", "<=", ">="), c(300, 900, 100, 20))
-com <- lp("max", c(18, 12, 5), A, c("<=", "<=", "<=", ">="), c(300, 1200, 100, 20))
+dir <- c("<=", "<=", "<=", ">=")
+sem <- lp("max", c(18, 12, 5), A, dir, c(300,  900, 100, 20))   # sem turno
+com <- lp("max", c(18, 12, 5), A, dir, c(300, 1200, 100, 20))   # com turno
 c(sem_turno = sem$objval, com_turno = com$objval - 150)
 
