@@ -35,12 +35,16 @@ Cada arquivo da pasta `scripts/` reúne, em ordem, todo o código de um capítul
 
 O Capítulo 1 e o Caso integrador I não têm código.
 
+## Modelos inteiros
+
+Os modelos com variáveis inteiras ou binárias usam `lp_highs()`, definida em `_common.R`. Ela tem a mesma interface de `lpSolve::lp()`, mas resolve o problema com o HiGHS. O motivo está no Capítulo 7 do livro: o motor embutido no lpSolve 5.6.23 às vezes devolve soluções inteiras piores que a ótima, sem aviso.
+
 ## Ambiente de teste
 
 Todos os scripts foram executados no R 4.6.2. As versões dos pacotes estão em `sessionInfo.txt`.
 
 ## Créditos e licença
 
-A obra é uma reescrita ampliada da *Apostila de Pesquisa Operacional com R* (Assis, 2016). Parte dos problemas foi adaptada de Bronson e Naadimuthu (1997), *Schaum's Outline of Operations Research*, 2. ed., McGraw-Hill, com a fonte indicada no livro. Os casos, os dados e o código são do autor.
+A obra é uma reescrita ampliada da *Apostila de Pesquisa Operacional com R* (Assis, 2016). A sequência de tópicos segue, em linhas gerais, Bronson e Naadimuthu (1997), *Schaum's Outline of Operations Research*, 2. ed., McGraw-Hill; os poucos exemplos derivados dessa obra trazem o crédito no livro. Os casos, os dados e o código são do autor.
 
 O **código** está sob a licença MIT (ver `LICENSE`). O **texto do livro** não faz parte deste repositório e não está coberto por essa licença.

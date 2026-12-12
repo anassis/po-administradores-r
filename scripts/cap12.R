@@ -13,18 +13,18 @@ source("_common.R")   # funções comuns (num, cpm, mmc), na raiz do repositóri
 
 library(igraph)
 trechos <- data.frame(
-  de   = c("A", "A", "A", "A", "B", "C", "C", "D", "D", "D", "E", "E", "F"),
-  para = c("B", "C", "D", "E", "D", "D", "G", "E", "F", "G", "F", "G", "G"),
-  weight = c(2, 4, 1, 10, 1, 4, 3, 7, 10, 7, 8, 5, 3))
+  de   = c("A", "A", "A", "B", "B", "C", "C", "C", "D", "E", "E", "F"),
+  para = c("B", "C", "D", "C", "E", "D", "E", "F", "F", "F", "G", "G"),
+  weight = c(3, 5, 6, 2, 7, 4, 6, 8, 5, 3, 4, 6))
 parque <- graph_from_data_frame(trechos, directed = FALSE)
 arvore <- mst(parque)
 as_data_frame(arvore)
 sum(E(arvore)$weight)
 
 
-# Figura: Rede de trechos possíveis do parque tecnológico. Em destaque, a árvore geradora mínima (custo R$ 17 mil).
-coords <- rbind(A = c(0, 1), B = c(1, 2), C = c(1, 0), D = c(1.5, 1),
-                E = c(3, 2), F = c(3, 0.6), G = c(2.4, -0.2))
+# Figura: Rede de trechos possíveis do parque tecnológico. Em destaque, a árvore geradora mínima (custo R$ 21 mil).
+coords <- rbind(A = c(0, 1), B = c(1, 2), C = c(1.2, 0.6), D = c(1, -0.7),
+                E = c(2.6, 1.8), F = c(2.4, 0.1), G = c(3.6, 1))
 lay <- coords[V(parque)$name, ]
 na_arvore <- apply(as_edgelist(parque), 1,
                    function(e) are_adjacent(arvore, e[1], e[2]))
@@ -39,11 +39,11 @@ distances(parque, "A", "G")
 
 
 estradas <- data.frame(
-  de   = c("A", "A", "A", "B", "D", "B", "C", "C"),
-  para = c("B", "C", "D", "D", "B", "C", "B", "D"),
-  capacity = c(10, 7, 8, 4, 4, 5, 5, 10))
+  de   = c("A", "A", "B", "B", "C", "C", "D"),
+  para = c("B", "C", "C", "D", "D", "E", "E"),
+  capacity = c(12, 9, 4, 8, 5, 7, 10))
 leite <- graph_from_data_frame(estradas, directed = TRUE)
-fm <- max_flow(leite, source = "A", target = "D")
+fm <- max_flow(leite, source = "A", target = "E")
 fm$value
 cbind(estradas[, 1:3], fluxo = fm$flow)
 

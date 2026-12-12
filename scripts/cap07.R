@@ -39,17 +39,35 @@ ggplot() +
   theme_minimal(base_size = 11)
 
 
-obj <- c(10, 1)
-P3 <- lp("max", obj,
-         matrix(c(2, 5,    # solda
-                  1, 0,    # x1 <= 5
-                  0, 1),   # x2 <= 0
-                nrow = 3, byrow = TRUE),
-         c("<=", "<=", "<="), c(11, 5, 0))
-P3$solution; P3$objval
+obj <- c(11, 5)
+A <- matrix(c(4, 6,     # solda
+              2, 1),    # pintura
+            nrow = 2, byrow = TRUE)
+P4 <- lp("max", obj,
+         rbind(A, c(1, 0), c(0, 1)),   # x1 <= 5 e x2 >= 1
+         c("<=", "<=", "<=", ">="), c(23, 11, 5, 1))
+P4$solution; P4$objval
 
-# Conferência: o lpSolve faz o branch-and-bound internamente
-lp("max", obj, matrix(c(2, 5), nrow = 1), "<=", 11, all.int = TRUE)$solution
+
+lp_highs <- function(direction, objective.in, const.mat, const.dir, const.rhs,
+                     int.vec = NULL, binary.vec = NULL,
+                     all.int = FALSE, all.bin = FALSE) {
+  loadNamespace("ROI.plugin.highs")   # registra o HiGHS no ROI
+  n <- length(objective.in)
+  tipos <- rep("C", n)                # C = contínua, I = inteira, B = binária
+  if (all.int) tipos[] <- "I"
+  if (length(int.vec)) tipos[int.vec] <- "I"
+  if (all.bin) tipos[] <- "B"
+  if (length(binary.vec)) tipos[binary.vec] <- "B"
+  dir <- ifelse(const.dir == "=", "==", const.dir)
+  modelo <- ROI::OP(objective.in,
+                    ROI::L_constraint(matrix(const.mat, ncol = n), dir, const.rhs),
+                    types = tipos, maximum = (direction == "max"))
+  s <- ROI::ROI_solve(modelo, solver = "highs")
+  list(status = s$status$code, solution = ROI::solution(s),
+       objval = ROI::solution(s, "objval"))
+}
+lp_highs("max", obj, A, c("<=", "<="), c(23, 11), all.int = TRUE)$solution
 
 
 vpl   <- c(0.90, 1.10, 0.60, 0.50, 1.30)
@@ -57,14 +75,14 @@ custo <- c(0.80, 1.00, 0.50, 0.40, 1.20)
 restr <- rbind(custo,              # orçamento
                c(-1, 1, 0, 0, 0),  # x2 - x1 <= 0
                c( 0, 1, 0, 0, 1))  # x2 + x5 <= 1
-carteira <- lp("max", vpl, restr, c("<=", "<=", "<="), c(2.2, 0, 1),
-               all.bin = TRUE)
+carteira <- lp_highs("max", vpl, restr, c("<=", "<=", "<="), c(2.2, 0, 1),
+                     all.bin = TRUE)
 carteira$solution; carteira$objval
 
 
 cenarios <- sapply(c(2.2, 2.5), function(orc)
-  lp("max", vpl, restr, c("<=", "<=", "<="), c(orc, 0, 1),
-     all.bin = TRUE)$solution)
+  lp_highs("max", vpl, restr, c("<=", "<=", "<="), c(orc, 0, 1),
+           all.bin = TRUE)$solution)
 dimnames(cenarios) <- list(c("Secador", "Armazém", "Frota",
                              "Solar", "Sucos"),
                            c("R$ 2,2 mi", "R$ 2,5 mi"))

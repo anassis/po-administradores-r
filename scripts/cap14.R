@@ -25,32 +25,30 @@ estrategia_otima <- function(G) {
   v <- 1 / res$objval
   list(X = res$solution * v, valor = round(v - k, 10))
 }
-dedos <- matrix(c( 2, -3,  4,
-                  -3,  4, -5,
-                   4, -5,  6), nrow = 3, byrow = TRUE)
-ot <- estrategia_otima(dedos)
+campanhas <- matrix(c( 0, -2,  1,
+                       2,  2, -4,
+                      -1,  1,  1), nrow = 3, byrow = TRUE)
+ot <- estrategia_otima(campanhas)
 MASS::fractions(ot$X)
 ot$valor
 
 
-X <- c(1/6, 1/3, 1/2)
-X %*% dedos             # ganho esperado de I contra cada coluna
+X <- c(1/3, 1/3, 1/3)
+X %*% campanhas         # ganho esperado de I contra cada campanha de II
 
 
-d <- matrix(c( 0, 10, 20,
-              10,  0, 15,
-              20, 15,  0), 3,
-            dimnames = list(c("A", "B", "C"), c("A", "B", "C")))
-pop <- c(A = 0.45, B = 0.35, C = 0.20)
+km  <- c(A = 0, B = 12, C = 20, D = 35)
+pop <- c(A = 0.35, B = 0.30, C = 0.25, D = 0.10)
+d <- abs(outer(km, km, "-"))               # distâncias entre as cidades
 participacao <- function(i, j) {
   sum(sapply(names(pop), function(cid) {
     di <- d[i, cid]; dj <- d[j, cid]
-    pop[cid] * if (di < dj) 0.90 else if (di == dj) 0.65 else 0.40
+    pop[cid] * if (di < dj) 0.80 else if (di == dj) 0.50 else 0.20
   })) * 100
 }
-M <- outer(c("A", "B"), c("A", "B", "C"), Vectorize(participacao))
-dimnames(M) <- list(c("A1 (I em A)", "A2 (I em B)"),
-                    c("B1 (II em A)", "B2 (II em B)", "B3 (II em C)"))
+M <- outer(c("A", "B", "C"), c("A", "B", "C", "D"), Vectorize(participacao))
+dimnames(M) <- list(paste("I em", c("A", "B", "C")),
+                    paste("II em", c("A", "B", "C", "D")))
 M
 c(maximin = max(apply(M, 1, min)), minimax = min(apply(M, 2, max)))
 

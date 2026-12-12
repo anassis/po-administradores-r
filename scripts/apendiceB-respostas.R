@@ -37,11 +37,11 @@ m63 <- lp("max", c(30, 20), matrix(c(2, 1, 1, 1, 1, 0), 3, byrow = TRUE), rep("<
 
 
 e1l <- lp("max", c(5, 4), matrix(c(6, 4, 1, 2), 2, byrow = TRUE), c("<=", "<="), c(24, 6))
-e1i <- lp("max", c(5, 4), matrix(c(6, 4, 1, 2), 2, byrow = TRUE), c("<=", "<="), c(24, 6), all.int = TRUE)
+e1i <- lp_highs("max", c(5, 4), matrix(c(6, 4, 1, 2), 2, byrow = TRUE), c("<=", "<="), c(24, 6), all.int = TRUE)
 cob <- matrix(c(1,1,0,0, 1,0,1,0, 0,1,1,1, 0,0,1,1, 1,0,0,1), 5, byrow = TRUE)
-e2  <- lp("min", c(40, 30, 35, 25), cob, rep(">=", 5), rep(1, 5), all.bin = TRUE)
+e2  <- lp_highs("min", c(40, 30, 35, 25), cob, rep(">=", 5), rep(1, 5), all.bin = TRUE)
 restr3 <- rbind(c(0.8, 1, 0.5, 0.4, 1.2), c(-1,1,0,0,0), c(0,1,0,0,1), c(0,0,1,-1,0))
-e3  <- lp("max", c(0.9, 1.1, 0.6, 0.5, 1.3), restr3, c("<=","<=","<=","="), c(2.2,0,1,0), all.bin = TRUE)
+e3  <- lp_highs("max", c(0.9, 1.1, 0.6, 0.5, 1.3), restr3, c("<=","<=","<=","="), c(2.2,0,1,0), all.bin = TRUE)
 
 
 canto_noroeste <- function(oferta, demanda) {
@@ -92,13 +92,14 @@ x4 <- c(0.35, 0.65); for (k in 1:4) x4 <- x4 %*% P1
 
 
 library(igraph)
-tr <- data.frame(de = c("A","A","A","A","B","C","C","D","D","D","E","E","F"),
-                 para = c("B","C","D","E","D","D","G","E","F","G","F","G","G"),
-                 weight = c(2,4,1,10,1,4,3,7,10,2,8,5,3))
+tr <- data.frame(de = c("A","A","A","B","B","C","C","C","D","E","E","F"),
+                 para = c("B","C","D","C","E","D","E","F","F","F","G","G"),
+                 weight = c(3,5,6,2,7,4,6,2,5,3,4,6))
 a121 <- mst(graph_from_data_frame(tr, directed = FALSE))
-es <- data.frame(de = c("A","A","A","B","D","B","C","C"), para = c("B","C","D","D","B","C","B","D"),
-                 capacity = c(10,7,8,8,4,5,5,10))
-f122 <- max_flow(graph_from_data_frame(es), "A", "D")$value
+es <- data.frame(de = c("A","A","B","B","C","C","D"), para = c("B","C","C","D","D","E","E"),
+                 capacity = c(12,9,4,8,5,12,10))
+g122 <- graph_from_data_frame(es); m122 <- max_flow(g122, "A", "E")
+f122 <- m122$value; corte122 <- as_ids(E(g122)[m122$cut])
 proj <- data.frame(ativ = LETTERS[1:8], pred = c("", "A", "A", "B", "B", "C,D", "D", "E,F,G"),
                    a = c(2,1,3,3,4,1,2,1), m = c(3,2,4,5,5,2,3,2), b = c(4,3,8,7,6,3,4,3))
 proj$te <- (proj$a + 4 * proj$m + proj$b) / 6; proj$var <- ((proj$b - proj$a) / 6)^2
@@ -139,4 +140,18 @@ nota_f <- function(com) cbind((1 / com) / sum(1 / com), c(1200, 700, 1600) / 350
 n152 <- nota_f(c(16, 13, 18)) %*% rep(0.25, 4)
 dif <- function(cb) { f <- nota_f(c(16, cb, 18)) %*% wc; f[2] - max(f[c(1, 3)]) }
 cb153 <- uniroot(dif, c(1, 13))$root
+
+
+A_s <- rbind(c(1.2, 1.4, 1.6), c(6, 3, 2), c(1, 0, 0), c(0, 0, 1))
+d_s <- c("<=", "<=", "<=", ">=")
+s300 <- lp("max", c(18, 12, 5), A_s, d_s, c(300, 900, 100, 20))
+s360 <- lp("max", c(18, 12, 5), A_s, d_s, c(360, 900, 100, 20))
+t360 <- lp("max", c(18, 12, 5), A_s, d_s, c(360, 1200, 100, 20))
+P_c <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
+x3 <- c(1400, 600); for (k in 1:3) x3 <- x3 %*% P_c
+pi_min <- 0.6 + 8000 / (2000 * 90)
+r_min <- 0.2 * pi_min / (1 - pi_min)
+w_ref <- 60 * mmc(40, 15, 4)["Wq"]
+c50 <- min(which(sapply(1:10, function(c)
+  if (50 / (15 * c) < 1) 60 * mmc(50, 15, c)["Wq"] else Inf) <= w_ref))
 

@@ -44,14 +44,15 @@ graos$solution
 graos$objval                    # custo ótimo (R$ mil)
 
 
-custo <- matrix(c(45, 17, 21, 30,
-                  14, 18, 19, 31,
+custo <- matrix(c(22, 35, 48, 40,
+                  30, 26, 33, 28,
                    0,  0,  0,  0), nrow = 3, byrow = TRUE,
-                dimnames = list(c("Loja A", "Loja B", "Fictícia"),
-                                paste("Destino", 1:4)))
+                dimnames = list(c("Canoas", "Gravataí", "Fictícia"),
+                                c("Centro", "Aeroporto", "N. Hamburgo",
+                                  "S. Leopoldo")))
 loc <- lp.transport(custo, "min",
-                    row.signs = rep("<=", 3), row.rhs = c(15, 13, 3),
-                    col.signs = rep(">=", 4), col.rhs = c(9, 6, 7, 9))
+                    row.signs = rep("<=", 3), row.rhs = c(12, 14, 5),
+                    col.signs = rep(">=", 4), col.rhs = c(8, 10, 6, 7))
 dimnames(loc$solution) <- dimnames(custo)
 loc$solution
 loc$objval

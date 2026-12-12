@@ -34,6 +34,9 @@ receita(c(10, 25, 40))
 #                    "ROI.plugin.highs"))
 
 
+# source("_common.R")   # funções comuns (num, cpm, mmc), na raiz do repositório
+
+
 library(lpSolve)
 modelo <- lp(direction    = "max",
              objective.in = c(30, 20),

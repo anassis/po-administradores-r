@@ -38,3 +38,24 @@ mmc <- function(lambda, mu, c) {
   Wq <- Lq / lambda; W <- Wq + 1 / mu
   c(rho = rho, P0 = P0, L = lambda * W, Lq = Lq, W = W, Wq = Wq)
 }
+
+# lp_highs(): mesma interface de lpSolve::lp(), resolvida pelo HiGHS (Capítulo 7)
+# Use em modelos com variáveis inteiras ou binárias.
+lp_highs <- function(direction, objective.in, const.mat, const.dir, const.rhs,
+                     int.vec = NULL, binary.vec = NULL,
+                     all.int = FALSE, all.bin = FALSE) {
+  loadNamespace("ROI.plugin.highs")   # registra o HiGHS no ROI
+  n <- length(objective.in)
+  tipos <- rep("C", n)
+  if (all.int) tipos[] <- "I"
+  if (length(int.vec)) tipos[int.vec] <- "I"
+  if (all.bin) tipos[] <- "B"
+  if (length(binary.vec)) tipos[binary.vec] <- "B"
+  dir <- ifelse(const.dir == "=", "==", const.dir)
+  modelo <- ROI::OP(objective.in,
+                    ROI::L_constraint(matrix(const.mat, ncol = n), dir, const.rhs),
+                    types = tipos, maximum = (direction == "max"))
+  s <- ROI::ROI_solve(modelo, solver = "highs")
+  list(status = s$status$code, solution = ROI::solution(s),
+       objval = ROI::solution(s, "objval"))
+}
