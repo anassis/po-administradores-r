@@ -1,11 +1,15 @@
 # =============================================================================
-# Pesquisa Operacional para Administradores: decisões ótimas com R
+# Manual de Pesquisa Operacional para Administradores com R
 # Artur Neves de Assis (2027)
 # Capítulo 4 — Solução gráfica
 #
 # Código extraído do livro. Testado no R 4.6.2.
+# Execute a partir da raiz do repositório (o script carrega _common.R).
 # Licença do código: MIT (ver LICENSE). O texto do livro não está incluído.
 # =============================================================================
+
+source("_common.R")   # funções comuns (num, cpm, mmc), na raiz do repositório
+
 
 # Figura: Solução gráfica da moveleira. A região viável está sombreada; as retas tracejadas são curvas de nível de z, e o ótimo está no vértice D.
 library(ggplot2)
@@ -22,18 +26,24 @@ ggplot() +
   geom_abline(data = niveis, aes(intercept = z / 20, slope = -1.5),
               linetype = 2, colour = "#F28C28") +
   geom_point(data = vert, aes(x1, x2)) +
-  geom_text(data = vert, aes(x1, x2, label = rotulo), nudge_x = 2.5, nudge_y = 3) +
-  annotate("text", x = 52, y = 8,  label = "acabamento", angle = -55, size = 3.2) +
-  annotate("text", x = 70, y = 14, label = "carpintaria", angle = -38, size = 3.2) +
+  geom_text(data = vert, aes(x1, x2, label = rotulo),
+            nudge_x = 2.5, nudge_y = 3) +
+  annotate("text", x = 52, y = 8, label = "acabamento",
+           angle = -55, size = 3.2) +
+  annotate("text", x = 70, y = 14, label = "carpintaria",
+           angle = -38, size = 3.2) +
   annotate("text", x = 42, y = 75, label = "demanda", angle = 90, size = 3.2) +
   coord_cartesian(xlim = c(0, 85), ylim = c(0, 105), expand = FALSE) +
   labs(x = expression(x[1] ~ "(mesas)"), y = expression(x[2] ~ "(estantes)")) +
   theme_minimal(base_size = 11)
 
+
 vert$z <- 30 * vert$x1 + 20 * vert$x2
 vert[order(-vert$z), ]
+
 
 library(lpSolve)
 inviavel <- lp("max", c(1, 1), matrix(c(1, 1, 1, 1), 2, byrow = TRUE),
                c("<=", ">="), c(4, 6))
 inviavel$status
+

@@ -1,11 +1,15 @@
 # =============================================================================
-# Pesquisa Operacional para Administradores: decisões ótimas com R
+# Manual de Pesquisa Operacional para Administradores com R
 # Artur Neves de Assis (2027)
 # Capítulo 8 — Problemas de transporte e de designação
 #
 # Código extraído do livro. Testado no R 4.6.2.
+# Execute a partir da raiz do repositório (o script carrega _common.R).
 # Licença do código: MIT (ver LICENSE). O texto do livro não está incluído.
 # =============================================================================
+
+source("_common.R")   # funções comuns (num, cpm, mmc), na raiz do repositório
+
 
 canto_noroeste <- function(oferta, demanda) {
   x <- matrix(0, length(oferta), length(demanda))
@@ -18,6 +22,7 @@ canto_noroeste <- function(oferta, demanda) {
   }
   x
 }
+
 
 library(lpSolve)
 frete <- matrix(c( 95, 70, 25,
@@ -38,6 +43,7 @@ dimnames(graos$solution) <- dimnames(frete)
 graos$solution
 graos$objval                    # custo ótimo (R$ mil)
 
+
 custo <- matrix(c(45, 17, 21, 30,
                   14, 18, 19, 31,
                    0,  0,  0,  0), nrow = 3, byrow = TRUE,
@@ -49,6 +55,7 @@ loc <- lp.transport(custo, "min",
 dimnames(loc$solution) <- dimnames(custo)
 loc$solution
 loc$objval
+
 
 agua <- matrix(c( 7,  8,  8,
                   9,  7,  8,
@@ -62,13 +69,16 @@ dimnames(abast$solution) <- dimnames(agua)
 abast$solution
 abast$objval
 
+
 horas <- matrix(c(40, 56, 48, 52,
                   44, 46, 54, 50,
                   52, 60, 40, 48,
                   48, 50, 46, 44), nrow = 4, byrow = TRUE,
                 dimnames = list(c("Ana", "Bruno", "Carla", "Diego"),
-                                c("Vinícola", "Hospital", "Varejo", "Prefeitura")))
+                                c("Vinícola", "Hospital", "Varejo",
+                                  "Prefeitura")))
 desig <- lp.assign(horas, "min")
 dimnames(desig$solution) <- dimnames(horas)
 desig$solution
 desig$objval
+

@@ -17,10 +17,9 @@ attached base packages:
 
 other attached packages:
  [1] MASS_7.3-66            ROI.plugin.highs_1.0-4 ROI_1.0-2             
- [4] ompr.roi_1.0.2         ompr_1.0.4             queueing_0.2.12       
- [7] igraph_2.3.4           markovchain_1.2.3      Matrix_1.7-6          
-[10] pracma_2.4.6           ggplot2_4.0.5          boot_1.3-32           
-[13] lpSolve_5.6.23        
+ [4] ompr.roi_1.0.2         ompr_1.0.4             igraph_2.3.4          
+ [7] markovchain_1.2.3      Matrix_1.7-6           pracma_2.4.6          
+[10] ggplot2_4.0.5          boot_1.3-32            lpSolve_5.6.23        
 
 loaded via a namespace (and not attached):
  [1] gtable_0.3.6        expm_1.0-1          compiler_4.6.2     

@@ -1,11 +1,15 @@
 # =============================================================================
-# Pesquisa Operacional para Administradores: decisões ótimas com R
+# Manual de Pesquisa Operacional para Administradores com R
 # Artur Neves de Assis (2027)
 # Capítulo 12 — Análise de redes
 #
 # Código extraído do livro. Testado no R 4.6.2.
+# Execute a partir da raiz do repositório (o script carrega _common.R).
 # Licença do código: MIT (ver LICENSE). O texto do livro não está incluído.
 # =============================================================================
+
+source("_common.R")   # funções comuns (num, cpm, mmc), na raiz do repositório
+
 
 library(igraph)
 trechos <- data.frame(
@@ -17,18 +21,22 @@ arvore <- mst(parque)
 as_data_frame(arvore)
 sum(E(arvore)$weight)
 
+
 # Figura: Rede de trechos possíveis do parque tecnológico. Em destaque, a árvore geradora mínima (custo R$ 17 mil).
 coords <- rbind(A = c(0, 1), B = c(1, 2), C = c(1, 0), D = c(1.5, 1),
                 E = c(3, 2), F = c(3, 0.6), G = c(2.4, -0.2))
 lay <- coords[V(parque)$name, ]
-na_arvore <- apply(as_edgelist(parque), 1, function(e) are_adjacent(arvore, e[1], e[2]))
+na_arvore <- apply(as_edgelist(parque), 1,
+                   function(e) are_adjacent(arvore, e[1], e[2]))
 plot(parque, layout = lay, vertex.color = "#0B4F6C", vertex.label.color = "white",
      vertex.size = 18, edge.label = E(parque)$weight, edge.label.color = "grey20",
      edge.color = ifelse(na_arvore, "#F28C28", "grey75"),
      edge.width = ifelse(na_arvore, 4, 1.5))
 
+
 shortest_paths(parque, from = "A", to = "G")$vpath[[1]]
 distances(parque, "A", "G")
+
 
 estradas <- data.frame(
   de   = c("A", "A", "A", "B", "D", "B", "C", "C"),
@@ -38,6 +46,7 @@ leite <- graph_from_data_frame(estradas, directed = TRUE)
 fm <- max_flow(leite, source = "A", target = "D")
 fm$value
 cbind(estradas[, 1:3], fluxo = fm$flow)
+
 
 proj <- data.frame(
   ativ = LETTERS[1:8],
@@ -71,8 +80,10 @@ tab$dur <- round(tab$dur, 2)
 tab
 prazo <- max(tab$EF); prazo
 
+
 critico <- tab$critica
 media <- sum(proj$te[critico])
 dp <- sqrt(sum(proj$var[critico]))
 c(media = media, desvio = round(dp, 2))
 pnorm(18, mean = media, sd = dp)       # P(concluir em até 18 semanas)
+

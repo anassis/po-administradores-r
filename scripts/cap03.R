@@ -1,21 +1,26 @@
 # =============================================================================
-# Pesquisa Operacional para Administradores: decisões ótimas com R
+# Manual de Pesquisa Operacional para Administradores com R
 # Artur Neves de Assis (2027)
 # Capítulo 3 — Formulação de modelos de programação linear
 #
 # Código extraído do livro. Testado no R 4.6.2.
+# Execute a partir da raiz do repositório (o script carrega _common.R).
 # Licença do código: MIT (ver LICENSE). O texto do livro não está incluído.
 # =============================================================================
 
+source("_common.R")   # funções comuns (num, cpm, mmc), na raiz do repositório
+
+
 library(lpSolve)
 hamb <- lp("min",
-           c(80, 60),
-           matrix(c(0.20, 0.32,
+           c(72, 54),
+           matrix(c(0.18, 0.30,
                     1,    1), nrow = 2, byrow = TRUE),
            c("<=", "="),
-           c(0.25, 1))
+           c(0.22, 1))
 hamb$solution
 hamb$objval
+
 
 movel <- lp("max",
             c(30, 20),
@@ -27,6 +32,7 @@ movel <- lp("max",
 movel$solution
 movel$objval
 
+
 racao <- lp("min",
             c(1.20, 2.40),
             matrix(c(0.09, 0.46,     # proteína
@@ -37,6 +43,7 @@ racao <- lp("min",
             c(1.4, 30, 11))
 round(racao$solution, 2)
 round(racao$objval, 2)
+
 
 library(ompr)
 library(ompr.roi)
@@ -50,3 +57,4 @@ m <- MIPModel() |>
 res <- solve_model(m, with_ROI(solver = "highs"))
 get_solution(res, x[i])
 objective_value(res)
+

@@ -1,11 +1,15 @@
 # =============================================================================
-# Pesquisa Operacional para Administradores: decisões ótimas com R
+# Manual de Pesquisa Operacional para Administradores com R
 # Artur Neves de Assis (2027)
 # Capítulo 13 — Teoria das filas e simulação
 #
 # Código extraído do livro. Testado no R 4.6.2.
+# Execute a partir da raiz do repositório (o script carrega _common.R).
 # Licença do código: MIT (ver LICENSE). O texto do livro não está incluído.
 # =============================================================================
+
+source("_common.R")   # funções comuns (num, cpm, mmc), na raiz do repositório
+
 
 mm1 <- function(lambda, mu) {
   rho <- lambda / mu
@@ -16,9 +20,9 @@ doca <- mm1(lambda = 60, mu = 66)
 round(doca, 4)
 round(doca[c("W", "Wq")] * 66, 1)      # tempos em horas de expediente
 
-library(queueing)
-modelo <- QueueingModel(NewInput.MM1(lambda = 60, mu = 66, n = 0))
-c(L = L(modelo), Lq = Lq(modelo), W = W(modelo), Wq = Wq(modelo))
+
+c(L = unname(doca["L"]), lambda_W = 60 * unname(doca["W"]))   # devem coincidir
+
 
 mmc <- function(lambda, mu, c) {
   a <- lambda / mu; rho <- a / c
@@ -30,6 +34,7 @@ mmc <- function(lambda, mu, c) {
 }
 round(mmc(60, 66, 2), 4)
 
+
 custos <- sapply(1:3, function(c) {
   m <- if (c == 1) mm1(60, 66) else mmc(60, 66, c)
   equipe <- 2400 * c
@@ -38,6 +43,7 @@ custos <- sapply(1:3, function(c) {
     total = round(equipe + espera), W_horas = round(unname(m["W"]) * 66, 2))
 })
 t(custos)
+
 
 set.seed(2027)
 demanda <- pmax(0, round(rnorm(10000, mean = 500, sd = 120)))
@@ -51,6 +57,7 @@ lucros <- sapply(pedidos, lucro_medio)
 Q_otimo <- pedidos[which.max(lucros)]
 c(Q_otimo = Q_otimo, lucro_esperado = round(max(lucros)))
 
+
 # Figura: Lucro esperado simulado em função da quantidade encomendada de panetones.
 library(ggplot2)
 ggplot(data.frame(Q = pedidos, lucro = lucros), aes(Q, lucro)) +
@@ -59,6 +66,8 @@ ggplot(data.frame(Q = pedidos, lucro = lucros), aes(Q, lucro)) +
   labs(x = "Quantidade encomendada", y = "Lucro esperado (R$)") +
   theme_minimal(base_size = 11)
 
+
 vend <- pmin(demanda, 580)
 lucro_580 <- 40 * vend + 10 * (580 - vend) - 18 * 580
 mean(lucro_580 < 0)
+

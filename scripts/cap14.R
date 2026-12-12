@@ -1,16 +1,21 @@
 # =============================================================================
-# Pesquisa Operacional para Administradores: decisões ótimas com R
+# Manual de Pesquisa Operacional para Administradores com R
 # Artur Neves de Assis (2027)
 # Capítulo 14 — Teoria dos jogos e análise de decisão
 #
 # Código extraído do livro. Testado no R 4.6.2.
+# Execute a partir da raiz do repositório (o script carrega _common.R).
 # Licença do código: MIT (ver LICENSE). O texto do livro não está incluído.
 # =============================================================================
+
+source("_common.R")   # funções comuns (num, cpm, mmc), na raiz do repositório
+
 
 G <- matrix(c(3, -2, -1,
               3,  2,  3,
               2,  1,  1), nrow = 3, byrow = TRUE)
 c(maximin = max(apply(G, 1, min)), minimax = min(apply(G, 2, max)))
+
 
 library(lpSolve)
 estrategia_otima <- function(G) {
@@ -27,8 +32,10 @@ ot <- estrategia_otima(dedos)
 MASS::fractions(ot$X)
 ot$valor
 
+
 X <- c(1/6, 1/3, 1/2)
 X %*% dedos             # ganho esperado de I contra cada coluna
+
 
 d <- matrix(c( 0, 10, 20,
               10,  0, 15,
@@ -47,6 +54,7 @@ dimnames(M) <- list(c("A1 (I em A)", "A2 (I em B)"),
 M
 c(maximin = max(apply(M, 1, min)), minimax = min(apply(M, 2, max)))
 
+
 p <- c(alta = 0.4, baixa = 0.6)
 resultados <- rbind(nacional = c(1200, -400),
                     regional = c(500, 50),
@@ -55,5 +63,7 @@ vme <- resultados %*% p
 vme
 rownames(resultados)[which.max(vme)]
 
+
 vei <- sum(p * apply(resultados, 2, max)) - max(vme)
 vei
+
